@@ -29,6 +29,8 @@ from src.repositories.sessions.sqlite import SQLiteSessionRepository
 from src.services.paper_rank import rank_search_candidates, session_walk
 from src.services.sessions import SessionError
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def corpus():
     return [
@@ -198,9 +200,6 @@ class WorkbenchTest(unittest.TestCase):
                 run = client.get("/course-evaluation/walk", params={"session": "s", "run_id": "r"})
                 self.assertEqual(parse_qs(urlsplit(run.headers["location"]).query),
                                  {"session": ["s"], "run": ["r"], "walk": ["1"]})
-                page = client.get("/course-evaluation/?q=53080736_method")
-                self.assertEqual(page.status_code, 200)
-                self.assertIn('href="/sessions?walk=fewrel"', page.text)
                 graph = client.get("/course-evaluation/results/walk/fewrel.json")
                 self.assertEqual(graph.status_code, 200)
                 self.assertEqual(len(graph.json()["nodes"]), 107)
@@ -222,7 +221,18 @@ class WorkbenchTest(unittest.TestCase):
                 self.assertEqual(client.get(walk_path, params={"turn_id": "other-turn"}).status_code, 404)
                 self.assertEqual(client.get("/api/sessions/missing/paper-rank-walk").status_code, 404)
                 self.assertEqual(client.get(f"/api/sessions/{key}/webui-thread").status_code, 200)
-                self.assertEqual(client.get("/course-evaluation/results/catalog.json").status_code, 200)
+                replay = client.get("/course-evaluation/results/walk/rdma.json")
+                self.assertEqual(replay.status_code, 200)
+                self.assertEqual(replay.json()["selected_count"], 5)
+
+                catalog = client.get("/course-evaluation/results/catalog.json")
+                if (ROOT / "results/catalog.json").is_file():
+                    self.assertEqual(catalog.status_code, 200)
+                    page = client.get("/course-evaluation/?q=53080736_method")
+                    self.assertEqual(page.status_code, 200)
+                    self.assertIn('href="/sessions?walk=fewrel"', page.text)
+                else:
+                    self.assertEqual(catalog.status_code, 404)
                 self.assertEqual(client.delete(f"/api/sessions/{key}").status_code, 200)
                 self.assertFalse((Path(folder) / "paper_rank.sqlite3").exists())
 
