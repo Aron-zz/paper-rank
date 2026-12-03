@@ -70,4 +70,24 @@ curl -fsS http://127.0.0.1:8786/course-evaluation/results/walk/rdma.json >/dev/n
 ssh -N -L 127.0.0.1:18786:127.0.0.1:8786 账号@服务器
 ```
 
-服务只在服务器回环地址监听，隧道复用已有 SSH。工作台的会话和模型设置接口无内置用户登录。需要让老师直接打开公网链接时，先用独立子域名在现有 HTTPS 反向代理上接入认证，覆盖页面和 API；在线运行的实例使用自己的会话库与模型配置。原工作台使用根路径的 `/api` 和 `/assets`，独立子域名让路由与已有项目隔离。代理在线执行流时关闭响应缓冲。 [Nginx 反向代理](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+服务绑定服务器回环地址，隧道复用已有 SSH。需要从公网直接打开时，先启用下方的独立账号，再用 HTTPS 反向代理接入。工作台使用根路径的 `/api` 和 `/assets`，可为它分配独立子域。代理在线执行流时关闭响应缓冲。[Nginx 反向代理](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+
+## 启用独立账号
+
+部署版可以启用账号模式。首个管理员沿用现有会话的所有者标识，原有会话和产物会出现在该管理员的工作台。普通账号只可访问自己的会话、产物和在线调研。管理员可以在「账号」页创建成员，成员在同一页面修改自己的密码。内置 RDMA 与 FewRel 快照仍可匿名回放。
+
+先在安装后的上游工作树创建管理员。命令会提示输入并确认密码：
+
+```bash
+cd ~/apps/paper-rank/work/upstream/Paper-Agent-b0a04dda21d2c45218518512eaba8395852520ef
+.venv/bin/python -m src.services.paper_rank_accounts create-admin admin
+```
+
+然后运行 `systemctl --user edit paper-agent.service`，为服务加入以下配置，并用 `systemctl --user restart paper-agent.service` 应用。通过现有 SSH 隧道打开工作台，在登录页使用刚创建的管理员账号。
+
+```ini
+[Service]
+Environment=PAPER_RANK_ACCOUNTS=1
+```
+
+公网访问使用 HTTPS 反向代理转发到服务器的 `127.0.0.1:8786`。代理需保留浏览器使用的 Host，并向后端传递可信的 `X-Forwarded-Proto`。配置好 HTTPS 后，在服务环境中加入 `PAPER_RANK_SECURE_COOKIE=1` 并重启，使浏览器仅通过 HTTPS 发送登录 Cookie。代理需保留 SSE 流式传输。浏览器对 API 的写入请求由服务校验同源。登录状态和账号密码摘要保存在独立的 `data/paper_rank_accounts.sqlite3`，和会话数据库一起备份。[Nginx 转发与响应缓冲选项](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) · [同源校验说明](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#using-standard-headers-to-verify-origin)

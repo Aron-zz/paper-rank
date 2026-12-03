@@ -3,6 +3,27 @@
   "upstream_archive_sha256": "df13188932eaa9ec2aa4da2451b145021b17c89b8b4ba7b8b0eb46d8ecd41d0a",
   "files": [
     {
+      "path": "front/src/App.vue",
+      "base_sha256": "ce2dbd60b1166359addf26c55cfe6025cdbedfca5dfbb072c373236c4125f40e",
+      "previous_sha256": "f0deec841263b1eb5373a02ca6f543311c627abf47028236fa0dd8b145edbd3d",
+      "sha256": "91353676b504f2d64b2d47da258d26f43ac26313c5021163c91b820ba98fe80f"
+    },
+    {
+      "path": "front/src/api/sessions.ts",
+      "base_sha256": "fe82231ed1d9c545a3b40389ac226fe650d47da15423b674c45d6096599f107c",
+      "sha256": "51600d0713a9d9f4b79db77228bdf2440a1c8af841e487c4eb7232beb8c4cb69"
+    },
+    {
+      "path": "front/src/api/settings.ts",
+      "base_sha256": "492d36ea1f153d9d8ee7f1ffc03cf2499315b47d3b1c14f2f675cd35b45a2b1d",
+      "sha256": "c4c4f40e02b75acb6f5d5744b098dcd3d714e00cbb0755c589c720667d68e212"
+    },
+    {
+      "path": "front/src/components/AppSidebar.vue",
+      "base_sha256": "c7f658ba5962a23db876453d1073cf6be482c0c8b0230b697394f08615c45e28",
+      "sha256": "37dfe1da9fe7513f1dd00e1ebb821bfa90899d0269f9a62100c0f50030a2d98c"
+    },
+    {
       "path": "front/src/components/session/CitationWalk.vue",
       "base_sha256": null,
       "previous_sha256": "87944a5a4e1847e1c94237c92ba5368279eac52f8100808afb6aa29421e66abc",
@@ -62,6 +83,26 @@
       "sha256": "f8b2acb6aca57aa0c932bfa83704280b1cef00123962d61b42dd2d21573c23bd"
     },
     {
+      "path": "front/src/router/index.ts",
+      "base_sha256": "302b730bcab3cf77d71a10763b99486226112cedf1abb4ae6b541ec8be18e101",
+      "sha256": "6c42b863568a8a24b962e93d1bdb7c6127d76229c4bef2bde71ac50abc35b5ef"
+    },
+    {
+      "path": "front/src/stores/access.ts",
+      "base_sha256": null,
+      "sha256": "051fa2a15ab0d582a1aea34dd6c0a332418cda36b9cd5a78cf6fc4dfb1602c03"
+    },
+    {
+      "path": "front/src/views/AccountView.vue",
+      "base_sha256": null,
+      "sha256": "c99584eaf6b97e2de5f9a504fd080363d0a68facaa12ed3bd72acea9fd14e99a"
+    },
+    {
+      "path": "front/src/views/LoginView.vue",
+      "base_sha256": null,
+      "sha256": "a577771273052c20747c0844b171a35581e8cb0c4511865c202369fb2ebae284"
+    },
+    {
       "path": "front/src/views/SessionWorkspaceView.vue",
       "base_sha256": "cbf288eee049bdb19038d6056b65031fca53f39eaf8508e45244a8392d61866d",
       "previous_sha256": "21e044ee5dd688934888662d88e68e322625c69f9e5445d0c668c603912c2367",
@@ -78,23 +119,41 @@
       "sha256": "0fd5e2e56c5684e06a6e01fd3fca90e2cd1ac46b10a974042c188bb96c112454"
     },
     {
+      "path": "front/src/views/SystemSettingsView.vue",
+      "base_sha256": "b9e97c618704440ebe3b932a22555afba4033c3770fdd20493b31ddb45c22fd6",
+      "previous_sha256": "bbe4b1ea12e925857a2dcd3302988def612f71819191db39a155cf6d8365b08f",
+      "sha256": "38a20881efa8569a098993478686ee56b25def1db3088dcd5da1fe5a23d6ac82"
+    },
+    {
       "path": "src/api/app.py",
       "base_sha256": "27d4519aba9a11642b0b2db9573687357d16ab94141bdef91b4b4b5530de32a2",
       "previous_sha256": "02e99d013ba4623c2a3e3e319424765a9e8f51a4d150116238e02f75524e684f",
       "previous_sha256s": [
+        "19a35bf4b5b9d4d0b32145841533bdde7d3bb6f982519b2f913b3e0ff2b299d5",
         "5a235f92f90fa1b2b44aa04c08e0afa5d50cdba45156fd55b33b8880943216fa",
         "60149cff7bb260fcb237da8c17b7446767a41ecd284bcd1cce71d435a5d136e3"
       ],
-      "sha256": "19a35bf4b5b9d4d0b32145841533bdde7d3bb6f982519b2f913b3e0ff2b299d5"
+      "sha256": "77f103457201aee08a0f2069734ac48242097220809f7546f268cf89c23d2f34"
+    },
+    {
+      "path": "src/api/paper_rank_account_middleware.py",
+      "base_sha256": null,
+      "sha256": "dba178997ca20dfbbc45f36968ae2f422a44ad0a3f594671418217fbcb60772f"
+    },
+    {
+      "path": "src/api/routers/paper_rank_access.py",
+      "base_sha256": null,
+      "sha256": "d05150c4c05f8602af95bd7295fe4f25a84dea77dbfbcb4d1f7f642a40e49aad"
     },
     {
       "path": "src/api/routers/sessions.py",
       "base_sha256": "c027a1d744cceaa36f6e24dc71a8ccb49629e06faa7b80a5c4c92485f83d5a86",
-      "previous_sha256": "b226e1f42a1024eff716d1b1085b881bfdd765274c9ced5c8e1a691778555415",
+      "previous_sha256": "7c84c22a0ef8809a43c62a77177f971787e8b064f9f52fd56ec6a2f58c87a07b",
       "previous_sha256s": [
+        "b226e1f42a1024eff716d1b1085b881bfdd765274c9ced5c8e1a691778555415",
         "c42af6d7678c5ee170ea1e190ab5d388a80da6b0d02cdc85eca1b9076ce84b98"
       ],
-      "sha256": "7c84c22a0ef8809a43c62a77177f971787e8b064f9f52fd56ec6a2f58c87a07b"
+      "sha256": "3087c67f53d4734ac09b17ddc71405998f7316a75ca7cbe2acc06b534615981d"
     },
     {
       "path": "src/graph/search_node.py",
@@ -113,6 +172,16 @@
       "sha256": "89adb02f9b234ef0c5d408015bf7803f5e47556e2ef4f0b57db9824322262ad6"
     },
     {
+      "path": "src/repositories/sessions/base.py",
+      "base_sha256": "a8566875f59d616f84d9f7eaa2fff1482c4af0bbb83151e3f345a0e4301ae2ad",
+      "sha256": "873f08e02f135c12cf0c20b486579c239d7c0547e993be49b4685256154469d9"
+    },
+    {
+      "path": "src/repositories/sessions/sqlite.py",
+      "base_sha256": "11c398328b77d495471a2b4f31157a31dbcc1c80e92f58b727234a656a54b386",
+      "sha256": "62b348026788415fe9db44b4b60c3a4a42ba15ab1237c1fcb74c8ff4d879268a"
+    },
+    {
       "path": "src/services/paper_rank.py",
       "base_sha256": null,
       "previous_sha256": "13ef1fd43b38e4eedd64dadae4531055e0c4dc0888a6679c77a2d5ab669eef87",
@@ -121,6 +190,22 @@
         "e0a9f24dc76aa9a2d76cfe15c89de9b8b41f82dc19aebf7cf526eea7835ad777"
       ],
       "sha256": "1856433bd32bd0e451268c7faca86be30a672a59c8fbb473cf425169fd21e384"
+    },
+    {
+      "path": "src/services/paper_rank_accounts.py",
+      "base_sha256": null,
+      "sha256": "a47241177037d0d93edeceb1eef9b5964ccb07d2e8e06c30dd2f076431d7c57b"
+    },
+    {
+      "path": "src/services/sessions.py",
+      "base_sha256": "4697bfa1a02e2d405c28f9bbcd7741b7babac4e3360af035df5004f5c213fe7d",
+      "previous_sha256": "cd31179a598cb376ea51674488ee94867badb8c98d48349de9459e2101f3550c",
+      "sha256": "80c66e45e701ad3651c78db9f1e608c5b224587bcf1d7878fd913e85e9fe34d2"
+    },
+    {
+      "path": "src/services/settings.py",
+      "base_sha256": "6c782d75644ff2f11afc46817fea0f56ea10c7f3714dd9b60ee43309230a61d1",
+      "sha256": "d2c40f9935b4806d8416b4b4796018966db8fc68e4ab96de18d4c9791821fd09"
     }
   ],
   "retired": [
@@ -158,11 +243,6 @@
       "path": "front/src/types/sessions.ts",
       "base_sha256": "2dd6e24ec9099c7117933fb112dbb6200a5d477d433d9ed1b6694f3d2352bbde",
       "previous_sha256": "9f47a7cfb1e03b3ce45900fbe0a0de4862ab9b09be23a94f6b9ea7900a8a2233"
-    },
-    {
-      "path": "front/src/views/SystemSettingsView.vue",
-      "base_sha256": "b9e97c618704440ebe3b932a22555afba4033c3770fdd20493b31ddb45c22fd6",
-      "previous_sha256": "bbe4b1ea12e925857a2dcd3302988def612f71819191db39a155cf6d8365b08f"
     },
     {
       "path": "src/api/routers/paper_rank.py",
