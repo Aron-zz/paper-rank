@@ -1,0 +1,36 @@
+# Runtime, caches and local secrets
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.pytest_cache/
+.env
+.env.*
+*.pem
+*.key
+*.sqlite*
+*.db
+*.db-*
+*.log
+/work/
+/deliverables/
+
+# Large classroom inputs, original API responses and generated results
+/sources/
+/examples/paper-agent-search.json
+/data/*
+!/data/licenses/
+/results/*
+!/results/summary.json
+!/results/walk/
+
+# Git tracks the edits to existing Paper-Agent files in upstream_edits.json.
+# Newly written components are tracked as full source files.
+/integration/upstream_changes/front/src/components/session/RuntimeEventTree.vue
+/integration/upstream_changes/front/src/components/session/SessionTimeline.vue
+/integration/upstream_changes/front/src/views/SessionWorkspaceView.vue
+/integration/upstream_changes/src/api/app.py
+/integration/upstream_changes/src/api/routers/sessions.py
+/integration/upstream_changes/src/graph/search_node.py
+/integration/upstream_changes/src/paper_retrieval/connectors/openalex.py
+/integration/upstream_changes/src/paper_retrieval/service.py

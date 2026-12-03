@@ -1,0 +1,782 @@
+{
+  "version": 1,
+  "upstream_revision": "b0a04dda21d2c45218518512eaba8395852520ef",
+  "files": {
+    "front/src/components/session/RuntimeEventTree.vue": {
+      "base_sha256": "e61a02bead1c6cdf1a01d3cd36d1d0fad78f72536428db1eb9ef5d68e3a9ddaf",
+      "sha256": "a17b2a19271dbf6bccca5987bedd046cd95d22e857abe74e6a6bb07d9d483804",
+      "line_ending": "lf",
+      "changes": [
+        [
+          19,
+          19,
+          [
+            "  walkEventId?: string;"
+          ]
+        ],
+        [
+          133,
+          133,
+          [
+            "      :class=\"{ 'runtime-event-with-walk': event.id === walkEventId }\""
+          ]
+        ],
+        [
+          220,
+          220,
+          [
+            "      <slot v-if=\"event.id === walkEventId\" name=\"walk\" />"
+          ]
+        ],
+        [
+          224,
+          224,
+          [
+            "<style scoped>",
+            ".runtime-event-with-walk {",
+            "  min-width: 0;",
+            "  scroll-margin-block-start: 12px;",
+            "}",
+            ".runtime-event-with-walk > details:not([open]) {",
+            "  row-gap: 0;",
+            "}",
+            ".runtime-event-with-walk > .runtime-event-row,",
+            ".runtime-event-with-walk > details:not([open]) > .runtime-event-row {",
+            "  border-bottom-right-radius: 0;",
+            "  border-bottom-left-radius: 0;",
+            "  box-shadow: none;",
+            "}",
+            "</style>",
+            ""
+          ]
+        ]
+      ]
+    },
+    "front/src/components/session/SessionTimeline.vue": {
+      "base_sha256": "b621c2ffbb04b7df6c75a51272a520f2ce942fe8c9b54b3a5592bb8d05cf30f4",
+      "sha256": "5d26e9106f3d492a2d92d926c535840995339ae5799ac1fb9988d593df2b840e",
+      "line_ending": "lf",
+      "changes": [
+        [
+          1,
+          1,
+          [
+            "import { computed } from \"vue\";"
+          ]
+        ],
+        [
+          7,
+          8,
+          [
+            "const props = defineProps<{"
+          ]
+        ],
+        [
+          11,
+          11,
+          [
+            "  walkTurnId?: string;",
+            "  sample?: { title: string; subtitle: string };"
+          ]
+        ],
+        [
+          16,
+          16,
+          [
+            "",
+            "// A saved turn can still have search artifacts even when its events are absent from the thread snapshot.",
+            "const walkEventId = computed(() => {",
+            "  if (!props.walkTurnId) return undefined;",
+            "  return props.snapshot?.runtimeEvents.find((event) =>",
+            "    !event.parentId && event.raw.turn_id === props.walkTurnId && event.metadata.event_key === \"search\"",
+            "  )?.id;",
+            "});"
+          ]
+        ],
+        [
+          43,
+          44,
+          [
+            "      <div v-if=\"sample\">",
+            "        <h2>{{ sample.title }}</h2>",
+            "        <p class=\"session-timeline-subtitle\">{{ sample.subtitle }}</p>",
+            "      </div>",
+            "      <div v-else>"
+          ]
+        ],
+        [
+          49,
+          49,
+          [
+            "        v-if=\"!sample\""
+          ]
+        ],
+        [
+          54,
+          55,
+          [
+            "    <div v-if=\"!sample && loading\" class=\"session-empty\">"
+          ]
+        ],
+        [
+          59,
+          60,
+          [
+            "    <div v-else-if=\"!sample && !hasTimelineContent(snapshot) && !$slots.walk\" class=\"session-empty session-empty-large\">"
+          ]
+        ],
+        [
+          70,
+          71,
+          [
+            "        <RuntimeEventTree",
+            "          :events=\"snapshot.runtimeEvents\"",
+            "          :walk-event-id=\"walkEventId\"",
+            "          @resume=\"emit('resume')\"",
+            "        >",
+            "          <template #walk><slot name=\"walk\" /></template>",
+            "        </RuntimeEventTree>"
+          ]
+        ],
+        [
+          72,
+          72,
+          [
+            "      <slot v-if=\"!walkEventId\" name=\"walk\" />"
+          ]
+        ]
+      ]
+    },
+    "front/src/views/SessionWorkspaceView.vue": {
+      "base_sha256": "cbf288eee049bdb19038d6056b65031fca53f39eaf8508e45244a8392d61866d",
+      "sha256": "0fd5e2e56c5684e06a6e01fd3fca90e2cd1ac46b10a974042c188bb96c112454",
+      "line_ending": "lf",
+      "changes": [
+        [
+          1,
+          2,
+          [
+            "import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from \"vue\";",
+            "import { useRoute, useRouter } from \"vue-router\";"
+          ]
+        ],
+        [
+          16,
+          16,
+          [
+            "import CitationWalk from \"../components/session/CitationWalk.vue\";",
+            "import PaperReadingOrder from \"../components/session/PaperReadingOrder.vue\";",
+            "import type { WalkData } from \"../components/session/citationWalkModel\";"
+          ]
+        ],
+        [
+          55,
+          55,
+          [
+            "const snapshotSessionKey = ref(\"\");",
+            "const route = useRoute();",
+            "const router = useRouter();",
+            "const examples = {",
+            "  rdma: { title: \"RDMA 技术相关论文\", subtitle: \"已完成检索的引文与名次快照\" },",
+            "  fewrel: { title: \"FewRel 标注示例\", subtitle: \"少样本关系分类 · 固定候选论文\" },",
+            "};",
+            "const sampleId = computed(() => {",
+            "  const name = route.query.walk;",
+            "  return name === \"rdma\" || name === \"fewrel\" ? name : \"\";",
+            "});",
+            "const sample = computed(() => sampleId.value ? examples[sampleId.value] : undefined);",
+            "const linkedSession = computed(() => queryString(\"session\"));",
+            "const explicitWalk = computed(() => Boolean(sampleId.value) || (route.query.walk === \"1\" && Boolean(linkedSession.value)));",
+            "const initialPaper = computed(() => explicitWalk.value ? queryString(\"paper\") : \"\");",
+            "const walkPayload = shallowRef<WalkData | null>(null);",
+            "const walkStatus = ref<\"loading\" | \"ready\" | \"empty\" | \"unavailable\" | \"\">(\"\");",
+            "const walkOpen = ref(false);",
+            "const walkVisited = ref(false);",
+            "const walkTurnId = ref(\"\");",
+            "const walkSection = ref<HTMLElement | null>(null);",
+            "const selectedPaperId = ref(\"\");",
+            "const detailAnchor = shallowRef<HTMLElement | null>(null);",
+            "const detailPanel = ref<HTMLDivElement | null>(null);",
+            "const simulationOpen = ref(false);",
+            "const walkVisible = computed(() =>",
+            "  walkStatus.value === \"ready\" || walkStatus.value === \"empty\" || Boolean(explicitWalk.value && walkStatus.value)",
+            ");"
+          ]
+        ],
+        [
+          62,
+          62,
+          [
+            "",
+            "function queryString(key: string) {",
+            "  const value = route.query[key];",
+            "  return typeof value === \"string\" ? value : \"\";",
+            "}",
+            "",
+            "function leaveWalkLink() {",
+            "  const query = { ...route.query };",
+            "  for (const key of [\"walk\", \"paper\", \"session\", \"turn\", \"run\"]) delete query[key];",
+            "  return router.replace({ query });",
+            "}",
+            "",
+            "const walkEndpoint = computed(() => {",
+            "  if (sampleId.value) return `/course-evaluation/results/walk/${sampleId.value}.json`;",
+            "  const snapshot = timelineSnapshot.value;",
+            "  const session = selectedSessionKey.value;",
+            "  if (!session || !snapshot || threadLoading.value || snapshotSessionKey.value !== session) return \"\";",
+            "  const prefix = `/api/sessions/${encodeURIComponent(session)}/paper-rank-walk?`;",
+            "  if (linkedSession.value && linkedSession.value !== session) return \"\";",
+            "  if (explicitWalk.value) {",
+            "    if (queryString(\"turn\")) return prefix + new URLSearchParams({ turn_id: queryString(\"turn\") });",
+            "    if (queryString(\"run\")) return prefix + new URLSearchParams({ run_id: queryString(\"run\") });",
+            "  }",
+            "  const turn = [...snapshot.messages].reverse().find((message) => message.role === \"user\")?.turnId;",
+            "  if (!turn) return \"\";",
+            "  const types = new Set(snapshot.artifacts",
+            "    .filter((artifact) => artifact.metadata?.turn_id === turn)",
+            "    .map((artifact) => artifact.artifact_type));",
+            "  const required = [\"paper_search_manifest\", \"paper_search_raw_results\", \"paper_search_ranked_results\"];",
+            "  return required.every((type) => types.has(type)) ? prefix + new URLSearchParams({ turn_id: turn }) : \"\";",
+            "});",
+            "",
+            "watch(walkEndpoint, async (endpoint, _, onCleanup) => {",
+            "  walkOpen.value = false;",
+            "  walkVisited.value = false;",
+            "  selectedPaperId.value = \"\";",
+            "  detailAnchor.value = null;",
+            "  simulationOpen.value = false;",
+            "  walkTurnId.value = \"\";",
+            "  walkPayload.value = null;",
+            "  walkStatus.value = endpoint ? \"loading\" : \"\";",
+            "  if (!endpoint) return;",
+            "  const controller = new AbortController();",
+            "  onCleanup(() => controller.abort());",
+            "  try {",
+            "    const response = await fetch(endpoint, { signal: controller.signal });",
+            "    if (!response.ok) throw new Error(String(response.status));",
+            "    const data = await response.json();",
+            "    if (controller.signal.aborted) return;",
+            "    walkTurnId.value = !sampleId.value && typeof data.turn_id === \"string\" ? data.turn_id : \"\";",
+            "    if (data.status === \"ready\" && Array.isArray(data.nodes) && Number.isInteger(data.selected_count)) {",
+            "      walkPayload.value = data;",
+            "      walkStatus.value = \"ready\";",
+            "    } else {",
+            "      walkStatus.value = data.status === \"empty\" ? \"empty\" : \"unavailable\";",
+            "    }",
+            "  } catch {",
+            "    if (!controller.signal.aborted) walkStatus.value = \"unavailable\";",
+            "  }",
+            "}, { immediate: true });",
+            "",
+            "function syncDetailAnchor() {",
+            "  detailAnchor.value = walkSection.value?.querySelector<HTMLElement>(\"[data-reading-detail-anchor]\") ?? null;",
+            "}",
+            "",
+            "function scheduleDetailAnchor() {",
+            "  // Old and new rows may clear/register refs in either order; use the committed list.",
+            "  void nextTick(syncDetailAnchor);",
+            "}",
+            "",
+            "async function openDetail(id: string, showSimulation: boolean) {",
+            "  const payload = walkPayload.value;",
+            "  if (!payload) return;",
+            "  selectedPaperId.value = id;",
+            "  walkOpen.value = true;",
+            "  walkVisited.value = true;",
+            "  simulationOpen.value = showSimulation;",
+            "  await nextTick();",
+            "  syncDetailAnchor();",
+            "  await nextTick();",
+            "  if (payload !== walkPayload.value || !walkOpen.value) return;",
+            "  const panel = detailPanel.value;",
+            "  if (!panel) return;",
+            "  panel.focus({ preventScroll: true });",
+            "  const heading = detailAnchor.value?.parentElement ?? panel;",
+            "  const top = heading.getBoundingClientRect().top;",
+            "  if (top < 0 || top > window.innerHeight * 0.6) heading.scrollIntoView({ block: \"start\" });",
+            "}",
+            "",
+            "async function closeDetail() {",
+            "  walkOpen.value = false;",
+            "  await nextTick();",
+            "  const section = walkSection.value;",
+            "  if (!section || walkOpen.value) return;",
+            "  const rows = [...section.querySelectorAll<HTMLButtonElement>(\"button[data-reading-paper]\")];",
+            "  const opener = rows.find((button) => button.dataset.readingPaper === selectedPaperId.value);",
+            "  (opener ?? rows[0] ?? section.querySelector<HTMLButtonElement>(\".reopen-walk\") ?? section).focus();",
+            "}",
+            "",
+            "function explainSelection(id: string) {",
+            "  if (walkOpen.value && id === selectedPaperId.value) void closeDetail();",
+            "  else void openDetail(id, false);",
+            "}",
+            "",
+            "watch([explicitWalk, walkStatus, initialPaper], ([requested, status], [wasRequested]) => {",
+            "  if (!requested) {",
+            "    if (wasRequested) walkOpen.value = false;",
+            "    return;",
+            "  }",
+            "  if (status === \"ready\" && (sampleId.value !== \"rdma\" || initialPaper.value)) {",
+            "    void openDetail(initialPaper.value, true);",
+            "  }",
+            "});"
+          ]
+        ],
+        [
+          78,
+          79,
+          [
+            "const shouldShowWelcomeComposer = computed(() =>",
+            "  !sampleId.value && !threadLoading.value && !shouldShowTimeline.value && !walkVisible.value",
+            ");"
+          ]
+        ],
+        [
+          199,
+          199,
+          [
+            "let pendingLinkedSession = \"\";",
+            "let waitingForInitialList = false;",
+            "let clearingSampleKey = \"\";",
+            "watch([linkedSession, sampleId], ([session, sample]) => {",
+            "  pendingLinkedSession = \"\";",
+            "  clearingSampleKey = \"\";",
+            "  if (sample) {",
+            "    // The shell normally selects the first item after loading history. A standalone",
+            "    // benchmark has no session, so clear that automatic selection only once.",
+            "    waitingForInitialList = !props.sessions.length && !props.selectedKey;",
+            "    clearingSampleKey = props.selectedKey;",
+            "    resetToBlankWorkspace();",
+            "    if (props.selectedKey) emit(\"update:selectedKey\", \"\");",
+            "  } else if (session) {",
+            "    pendingLinkedSession = props.selectedKey === session ? \"\" : session;",
+            "    if (pendingLinkedSession) emit(\"update:selectedKey\", session);",
+            "    void selectSession(session);",
+            "  }",
+            "}, { immediate: true });",
+            ""
+          ]
+        ],
+        [
+          200,
+          202,
+          [
+            "  [() => props.selectedKey, () => props.sessions],",
+            "  async ([sessionKey, sessions], [previousKey, previousSessions]) => {",
+            "    if (sampleId.value) {",
+            "      if (clearingSampleKey && sessionKey === clearingSampleKey) return;",
+            "      clearingSampleKey = \"\";",
+            "      if (waitingForInitialList && previousSessions && sessions !== previousSessions) {",
+            "        waitingForInitialList = false;",
+            "        if (!previousKey && sessionKey && sessionKey === sessions[0]?.key && !props.creatingSession) {",
+            "          emit(\"update:selectedKey\", \"\");",
+            "          return;",
+            "        }",
+            "      }",
+            "      if (!sessionKey) return;",
+            "      await leaveWalkLink();",
+            "    } else if (pendingLinkedSession) {",
+            "      if (sessionKey !== pendingLinkedSession) return;",
+            "      pendingLinkedSession = \"\";",
+            "    } else if (linkedSession.value && linkedSession.value !== sessionKey) {",
+            "      await leaveWalkLink();",
+            "    }",
+            "    if (props.selectedKey !== sessionKey) return;"
+          ]
+        ],
+        [
+          238,
+          238,
+          [
+            "      if (linkedSession.value === sessionKey) void leaveWalkLink();"
+          ]
+        ],
+        [
+          283,
+          283,
+          [
+            "    if (linkedSession.value) await leaveWalkLink();"
+          ]
+        ],
+        [
+          312,
+          312,
+          [
+            "    if (linkedSession.value) await leaveWalkLink();"
+          ]
+        ],
+        [
+          439,
+          439,
+          [
+            "  snapshotSessionKey.value = thread.key;"
+          ]
+        ],
+        [
+          453,
+          454,
+          [
+            "  const sessionKey = selectedSessionKey.value;",
+            "  if (!sessionKey) {"
+          ]
+        ],
+        [
+          456,
+          458,
+          [
+            "  const thread = await fetchSessionThread(sessionKey);",
+            "  if (selectedSessionKey.value === sessionKey) hydrateThread(thread);"
+          ]
+        ],
+        [
+          525,
+          526,
+          [
+            "    <header v-if=\"!sampleId && !shouldShowWelcomeComposer\" class=\"hero-card session-hero-card session-compact-header\">"
+          ]
+        ],
+        [
+          547,
+          548,
+          [
+            "    <section class=\"session-workbench\" :class=\"{ 'session-example-workbench': sampleId }\">"
+          ]
+        ],
+        [
+          569,
+          570,
+          [
+            "            v-else-if=\"shouldShowTimeline || walkVisible || sampleId\""
+          ]
+        ],
+        [
+          573,
+          573,
+          [
+            "            :walk-turn-id=\"walkTurnId\"",
+            "            :sample=\"sample\""
+          ]
+        ],
+        [
+          574,
+          575,
+          [
+            "          >",
+            "            <template v-if=\"walkVisible\" #walk>",
+            "              <section ref=\"walkSection\" class=\"session-citation-walk\" tabindex=\"-1\" aria-label=\"论文先读清单与排序依据\">",
+            "                <template v-if=\"walkPayload\">",
+            "                  <PaperReadingOrder",
+            "                    :data=\"walkPayload\"",
+            "                    :sample=\"sampleId === 'fewrel'\"",
+            "                    :expanded-paper-id=\"walkOpen ? selectedPaperId : undefined\"",
+            "                    @explain=\"explainSelection\"",
+            "                    @detail-anchor=\"scheduleDetailAnchor\"",
+            "                  />",
+            "                  <Teleport :to=\"detailAnchor ?? 'body'\" :disabled=\"!detailAnchor || !walkOpen\">",
+            "                    <div v-if=\"walkVisited\" id=\"citation-walk-panel\" ref=\"detailPanel\" :hidden=\"!walkOpen\"",
+            "                      tabindex=\"-1\" role=\"region\" aria-label=\"所选论文的排序详情\">",
+            "                      <CitationWalk v-model:simulation-open=\"simulationOpen\"",
+            "                        :payload=\"walkPayload\" :initial-paper-id=\"selectedPaperId || initialPaper\"",
+            "                        :active=\"walkOpen\" :in-list-row=\"Boolean(detailAnchor)\"",
+            "                        @select=\"selectedPaperId = $event\" @close=\"closeDetail\" />",
+            "                    </div>",
+            "                  </Teleport>",
+            "                  <button",
+            "                    v-if=\"explicitWalk && !walkPayload.selected_count && walkVisited && !walkOpen\"",
+            "                    type=\"button\"",
+            "                    class=\"reopen-walk\"",
+            "                    aria-controls=\"citation-walk-panel\"",
+            "                    @click=\"openDetail(selectedPaperId, true)\"",
+            "                  >重新查看引文图</button>",
+            "                </template>",
+            "                <p v-else class=\"session-citation-status\" role=\"status\">",
+            "                  {{ walkStatus === \"loading\" ? \"正在读取本次先读清单…\" : walkStatus === \"empty\" ? \"本次检索没有论文通过筛选，先读清单为空。\" : \"未能读取本回合的先读清单。\" }}",
+            "                </p>",
+            "              </section>",
+            "            </template>",
+            "          </SessionTimeline>"
+          ]
+        ],
+        [
+          576,
+          577,
+          [
+            "          <section v-if=\"!sampleId && finalResultMarkdown\" class=\"session-final-result\">"
+          ]
+        ],
+        [
+          588,
+          589,
+          [
+            "          v-if=\"!sampleId && !shouldShowWelcomeComposer\""
+          ]
+        ],
+        [
+          601,
+          602,
+          [
+            "      <aside v-if=\"!sampleId && shouldShowTimeline\" class=\"session-insights\" aria-label=\"任务概览\">"
+          ]
+        ],
+        [
+          660,
+          660,
+          [
+            "<style scoped>",
+            ".session-citation-walk {",
+            "  min-width: 0;",
+            "  border: 1px solid var(--border);",
+            "  border-radius: 11px;",
+            "  background: var(--surface-strong);",
+            "}",
+            ".runtime-event-with-walk > .session-citation-walk {",
+            "  margin-top: -1px;",
+            "  border-radius: 0 0 11px 11px;",
+            "}",
+            ".reopen-walk {",
+            "  margin: 0 12px 8px;",
+            "  padding: 4px;",
+            "  border: 0;",
+            "  border-radius: 6px;",
+            "  background: transparent;",
+            "  color: var(--accent);",
+            "  font-family: inherit;",
+            "  font-size: 0.78rem;",
+            "  font-weight: 650;",
+            "  cursor: pointer;",
+            "}",
+            ".reopen-walk:hover { background: var(--accent-soft); }",
+            ".reopen-walk:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }",
+            ".session-citation-status { margin: 0; padding: 10px 12px; color: var(--text-soft); font-size: .8rem; }",
+            "#citation-walk-panel:not([hidden]) { border-top: 1px solid var(--border); }",
+            "#citation-walk-panel:focus { outline: none; }",
+            ".session-example-workbench { grid-template-columns: minmax(0, 1fr); }",
+            ".session-example-workbench .session-content-area { align-content: start; }",
+            "</style>",
+            ""
+          ]
+        ]
+      ]
+    },
+    "src/api/app.py": {
+      "base_sha256": "27d4519aba9a11642b0b2db9573687357d16ab94141bdef91b4b4b5530de32a2",
+      "sha256": "19a35bf4b5b9d4d0b32145841533bdde7d3bb6f982519b2f913b3e0ff2b299d5",
+      "line_ending": "crlf",
+      "changes": [
+        [
+          8,
+          8,
+          [
+            "from urllib.parse import urlencode"
+          ]
+        ],
+        [
+          10,
+          11,
+          [
+            "from fastapi.responses import FileResponse, JSONResponse, RedirectResponse"
+          ]
+        ],
+        [
+          188,
+          188,
+          [
+            "    @app.get(\"/course-evaluation/walk\", include_in_schema=False)",
+            "    @app.get(\"/course-evaluation/walk/\", include_in_schema=False)",
+            "    @app.get(\"/course-evaluation/walk/index.html\", include_in_schema=False)",
+            "    async def legacy_walk_bookmark(request: Request) -> RedirectResponse:",
+            "        old = request.query_params",
+            "        session = old.get(\"session\")",
+            "        if session:",
+            "            target = {\"session\": session}",
+            "            turn = old.get(\"turn\") or old.get(\"turn_id\")",
+            "            run = old.get(\"run\") or old.get(\"run_id\")",
+            "            if turn:",
+            "                target[\"turn\"] = turn",
+            "            elif run:",
+            "                target[\"run\"] = run",
+            "            target[\"walk\"] = \"1\"",
+            "        else:",
+            "            target = {\"walk\": \"fewrel\"}",
+            "        if old.get(\"paper\"):",
+            "            target[\"paper\"] = old[\"paper\"]",
+            "        return RedirectResponse(\"/sessions?\" + urlencode(target), status_code=307)",
+            "",
+            "    import mimetypes",
+            "    mimetypes.add_type(\"text/javascript\",\".js\")",
+            "    mimetypes.add_type(\"text/javascript\",\".mjs\")",
+            "    from src.services.paper_rank import project_root",
+            "    course_root=project_root()",
+            "    if course_root:",
+            "        result_dir = course_root / \"results\"",
+            "        if result_dir.is_dir():",
+            "            app.mount(\"/course-evaluation/results\", StaticFiles(directory=result_dir), name=\"course-evaluation-results\")",
+            "        if (result_dir / \"catalog.json\").is_file() and (course_root / \"web/index.html\").is_file():",
+            "            app.mount(\"/course-evaluation\", StaticFiles(directory=course_root / \"web\", html=True), name=\"course-evaluation\")"
+          ]
+        ]
+      ]
+    },
+    "src/api/routers/sessions.py": {
+      "base_sha256": "c027a1d744cceaa36f6e24dc71a8ccb49629e06faa7b80a5c4c92485f83d5a86",
+      "sha256": "7c84c22a0ef8809a43c62a77177f971787e8b064f9f52fd56ec6a2f58c87a07b",
+      "line_ending": "crlf",
+      "changes": [
+        [
+          11,
+          11,
+          [
+            "from src.services.paper_rank import session_walk"
+          ]
+        ],
+        [
+          59,
+          59,
+          [
+            "",
+            "    @router.get(\"/{session_key}/paper-rank-walk\")",
+            "    async def get_paper_rank_walk(",
+            "        session_key: str, turn_id: str | None = None, run_id: str | None = None",
+            "    ) -> JsonObject:",
+            "        \"\"\"读取本会话指定检索回合的引文转移概率和最终排序。\"\"\"",
+            "        return await asyncio.to_thread(session_walk, repo, session_key, turn_id, run_id)"
+          ]
+        ],
+        [
+          109,
+          110,
+          [
+            "        from src.services.paper_rank import delete_legacy_selections",
+            "",
+            "        result = delete_session(repo, session_key)",
+            "        delete_legacy_selections(repo, session_key)",
+            "        return result"
+          ]
+        ]
+      ]
+    },
+    "src/graph/search_node.py": {
+      "base_sha256": "c9ce69df54e8d64119cb99d0e33fb27100b026c20c093e2bd6c525fc6a1a25e5",
+      "sha256": "c42992a27089bafcf2e5abbd59847b3098a122de8abb28849246cce17de0d1fc",
+      "line_ending": "crlf",
+      "changes": [
+        [
+          18,
+          18,
+          [
+            "from src.services.paper_rank import rank_search_candidates, restore_legacy_search"
+          ]
+        ],
+        [
+          73,
+          73,
+          [
+            "        # 中文注释：State 里的 request 是纯 dict，统一在节点入口取一次。",
+            "        request = state.get(\"request\") or {}",
+            "        request_topic = str(request.get(\"topic\") or \"\")",
+            "        request_constraints = dict(request.get(\"constraints\") or {})",
+            "        context = runtime.context if runtime is not None else None",
+            "        if context and context.thread_id and context.thread_id != f\"{context.session_key}:{context.turn_id}\":",
+            "            restored = await asyncio.to_thread(restore_legacy_search, context, request_constraints)",
+            "            if restored is not None:",
+            "                return restored"
+          ]
+        ],
+        [
+          78,
+          82,
+          []
+        ],
+        [
+          187,
+          189,
+          [
+            "        # 引文重排使用通过语义筛选的完整候选池，随后才按本次检索的篇数取结果。",
+            "        search_results, rank_summary = await asyncio.to_thread(",
+            "            rank_search_candidates, request_topic, semantic_kept, max_results",
+            "        )"
+          ]
+        ],
+        [
+          220,
+          220,
+          [
+            "            \"paper_rank\": rank_summary,"
+          ]
+        ],
+        [
+          234,
+          234,
+          [
+            "            ordering = \"文本与引文关系\" if rank_summary[\"method\"] == \"graph\" else \"来源与文本融合\"",
+            "            rank_message = (",
+            "                f\"语义筛选保留 {len(semantic_kept)} 篇，按{ordering}排序后选出 {len(search_results)} 篇进入阅读\"",
+            "                if semantic_kept else \"语义筛选后没有可进入阅读的候选论文\"",
+            "            )"
+          ]
+        ],
+        [
+          235,
+          236,
+          [
+            "                rank_message,"
+          ]
+        ],
+        [
+          594,
+          594,
+          [
+            "    for key in (\"openalex_id\", \"referenced_works\"):",
+            "        if duplicate_metadata.get(key) and not target_metadata.get(key):",
+            "            target_metadata[key] = duplicate_metadata[key]"
+          ]
+        ]
+      ]
+    },
+    "src/paper_retrieval/connectors/openalex.py": {
+      "base_sha256": "ca03a5ee022e1392ccbcbb569000f88fead876f7a912f057e54bededa2503f0b",
+      "sha256": "02443d935d6e4ed95bdc5fe24dd4c2c3189be1cc92d6a237aed1b40cfb2df2f6",
+      "line_ending": "lf",
+      "changes": [
+        [
+          167,
+          167,
+          [
+            "                \"openalex_id\": openalex_id,",
+            "                \"referenced_works\": [str(ref).rsplit(\"/\",1)[-1] for ref in item.get(\"referenced_works\") or []],"
+          ]
+        ]
+      ]
+    },
+    "src/paper_retrieval/service.py": {
+      "base_sha256": "5e8121f9f15bc94d972d80430aee91422da93bd5a36568a7bbcb8647c2b3ba44",
+      "sha256": "89adb02f9b234ef0c5d408015bf7803f5e47556e2ef4f0b57db9824322262ad6",
+      "line_ending": "lf",
+      "changes": [
+        [
+          334,
+          335,
+          [
+            "        seen: dict[str, PaperDocument] = {}"
+          ]
+        ],
+        [
+          339,
+          339,
+          [
+            "                for field in (\"openalex_id\",\"referenced_works\"):",
+            "                    if paper.metadata.get(field) and not seen[key].metadata.get(field):",
+            "                        seen[key].metadata[field]=paper.metadata[field]"
+          ]
+        ],
+        [
+          340,
+          341,
+          [
+            "            seen[key]=paper"
+          ]
+        ]
+      ]
+    }
+  }
+}
