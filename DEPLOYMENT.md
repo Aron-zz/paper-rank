@@ -4,6 +4,8 @@
 
 | 场景 | 地址 | 现场依赖 |
 |---|---|---|
+| 从其他设备使用已部署的工作台 | [公网登录](https://43.142.246.252/login) | 由管理员创建的独立账号 |
+| 从其他设备观看固定案例 | [公网 RDMA 回放](https://43.142.246.252/sessions?walk=rdma) · [公网 FewRel 回放](https://43.142.246.252/sessions?walk=fewrel) | 浏览器 |
 | 在项目机投屏，展示真实检索到阅读的流程 | [会话工作台](http://127.0.0.1:8786/sessions)左侧历史 | 已启动本机服务，并有完成的会话 |
 | 换电脑或断网，回放同一批候选的排名与引文图 | [RDMA 快照](http://127.0.0.1:8786/sessions?walk=rdma) | 本机已提前安装 Paper-Agent |
 | 改用少样本关系分类案例 | [FewRel 快照](http://127.0.0.1:8786/sessions?walk=fewrel) | 本机已提前安装 Paper-Agent |
@@ -91,3 +93,32 @@ Environment=PAPER_RANK_ACCOUNTS=1
 ```
 
 公网访问使用 HTTPS 反向代理转发到服务器的 `127.0.0.1:8786`。代理需保留浏览器使用的 Host，并向后端传递可信的 `X-Forwarded-Proto`。配置好 HTTPS 后，在服务环境中加入 `PAPER_RANK_SECURE_COOKIE=1` 并重启，使浏览器仅通过 HTTPS 发送登录 Cookie。代理需保留 SSE 流式传输。浏览器对 API 的写入请求由服务校验同源。登录状态和账号密码摘要保存在独立的 `data/paper_rank_accounts.sqlite3`，和会话数据库一起备份。[Nginx 转发与响应缓冲选项](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) · [同源校验说明](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#using-standard-headers-to-verify-origin)
+
+## 公网 IP 的 HTTPS 入口
+
+在线实例的 Caddy 在 TCP 443 接收 HTTPS 请求，并转发到 Paper Rank 的回环端口。TCP 80 用于证书签发和续签所需的 HTTP-01 验证，以及跳转到 HTTPS。复用这个配置时，把两处 IP 换成目标服务器的公网 IPv4，并在云安全组允许这两个端口。Caddy 管理 IP 短周期证书的自动续期。[Caddy ACME 配置](https://caddyserver.com/docs/caddyfile/directives/tls#acme) · [Let’s Encrypt IP 地址证书](https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability)
+
+```caddyfile
+{
+    admin off
+    default_sni 43.142.246.252
+}
+
+43.142.246.252 {
+    tls {
+        issuer acme https://acme-v02.api.letsencrypt.org/directory {
+            profile shortlived
+            disable_tlsalpn_challenge
+        }
+    }
+    reverse_proxy 127.0.0.1:8786
+}
+```
+
+从另一台机器打开 [登录页](https://43.142.246.252/login) 和 [RDMA 回放](https://43.142.246.252/sessions?walk=rdma) 验收。未登录时，请求会话和模型设置接口均应得到 HTTP 401。
+
+```bash
+curl -fsS https://43.142.246.252/api/access
+curl -sS -o /dev/null -w '%{http_code}\n' https://43.142.246.252/api/sessions
+curl -sS -o /dev/null -w '%{http_code}\n' https://43.142.246.252/api/settings
+```
